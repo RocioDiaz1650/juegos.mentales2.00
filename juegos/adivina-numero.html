@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el Número - RunMind</title>
+    <link rel="stylesheet" href="../estilo.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        .juego-contenedor {
+            max-width: 700px;
+            background: rgba(0, 150, 255, 0.15);
+            border-radius: 25px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 3px solid #00BFFF;
+            box-shadow: 0 12px 30px rgba(0, 191, 255, 0.2);
+        }
+
+        .personaje {
+            font-size: 6em;
+            margin: 20px 0;
+        }
+
+        .titulo-juego-grande {
+            font-size: 2.2em;
+            color: #00BFFF;
+            margin-bottom: 20px;
+        }
+
+        .instrucciones {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .entrada {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .entrada input {
+            padding: 20px;
+            width: 150px;
+            font-size: 2em;
+            border: 3px solid #00BFFF;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            text-align: center;
+        }
+
+        .entrada input:focus {
+            outline: none;
+            border-color: #9d50dd;
+            box-shadow: 0 0 15px rgba(157, 80, 221, 0.5);
+        }
+
+        .entrada button {
+            margin-left: 20px;
+            padding: 20px 30px;
+            background: linear-gradient(45deg, #00BFFF, #6a11cb);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+        }
+
+        .entrada button:hover {
+            background: linear-gradient(45deg, #6a11cb, #00BFFF);
+            transform: scale(1.05);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            min-height: 40px;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd166;
+            text-shadow: 0 0 10px rgba(255, 209, 102, 0.5);
+        }
+
+        .pista-especial {
+            font-size: 1.2em;
+            color: #9d50dd;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #6a11cb, #9d50dd);
+            color: white;
+            text-decoration: none;
+            border-radius: 40px;
+            font-size: 1.3em;
+            transition: all 0.3s ease;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .boton-volver:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.6);
+        }
+
+        .caliente { background-color: rgba(255, 0, 0, 0.2); }
+        .tibio { background-color: rgba(255, 165, 0, 0.2); }
+        .frio { background-color: rgba(0, 0, 255, 0.2); }
+    </style>
+</head>
+<body>
+    <div id="estrellas"></div>
+    <div id="estrellas2"></div>
+    <div id="estrellas3"></div>
+
+    <div class="contenedor">
+        <h1 class="logo">RUNMIND</h1>
+
+        <div class="juego-contenedor" id="juego-contenedor">
+            <div class="personaje">🤖</div>
+            <h2 class="titulo-juego-grande">🔢 ADIVINA EL NÚMERO</h2>
+
+            <div class="instrucciones">
+                <h3>🎯 ¡Hola! Soy RoboMente</h3>
+                <p>
+                    He pensado un número del <strong>1 al 100</strong>.<br>
+                    ¡Tú debes adivinarlo!<br>
+                    Te diré si es <strong>más alto</strong> o <strong>más bajo</strong>.<br>
+                    Y si tardas, ¡te daré pistas especiales! 😉
+                </p>
+            </div>
+
+            <div class="entrada">
+                <input type="number" id="entrada-usuario" min="1" max="100" placeholder="1-100" autofocus>
+                <button onclick="adivinar()">ADIVINAR</button>
+            </div>
+
+            <div class="resultado" id="resultado"></div>
+            <div class="pista-especial" id="pista-especial"></div>
+
+            <a href="../juegos.html" class="boton-volver">← VOLVER A JUEGOS</a>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script>
+        let numeroSecreto = Math.floor(Math.random() * 100) + 1;
+        let intentos = 0;
+        const maxIntentosParaPista = 5;
+
+        const resultado = document.getElementById('resultado');
+        const pistaEspecial = document.getElementById('pista-especial');
+        const entrada = document.getElementById('entrada-usuario');
+        const contenedor = document.getElementById('juego-contenedor');
+
+        function adivinar() {
+            const valor = parseInt(entrada.value);
+
+            if (isNaN(valor) || valor < 1 || valor > 100) {
+                resultado.innerHTML = "⚠️ Ingresa un número válido del 1 al 100";
+                return;
+            }
+
+            intentos++;
+            const diferencia = Math.abs(valor - numeroSecreto);
+
+            contenedor.className = 'juego-contenedor';
+
+            if (valor === numeroSecreto) {
+                resultado.innerHTML = `🎉 ¡Felicidades! Lo adivinaste en ${intentos} intentos 🎊`;
+                entrada.disabled = true;
+            } else if (diferencia <= 5) {
+                resultado.innerHTML = "🔥 ¡Caliente! Muy cerca... 🤯";
+                contenedor.classList.add('caliente');
+            } else if (diferencia <= 15) {
+                resultado.innerHTML = "🌡️ Estás tibio... acércate más";
+                contenedor.classList.add('tibio');
+            } else {
+                resultado.innerHTML = "🧊 Muy frío... ni cerca 😅";
+                contenedor.classList.add('frio');
+            }
+
+            if (intentos === maxIntentosParaPista) {
+                let pista = numeroSecreto % 2 === 0 ? "💡 Pista: Es par." : "💡 Pista: Es impar.";
+                pista += numeroSecreto > 50 ? " Además, es mayor que 50." : " Además, es 50 o menor.";
+                pistaEspecial.textContent = pista;
+            }
+
+            if (intentos === 6) {
+                pistaEspecial.textContent = `💡 ¡Última pista! Está cerca de ${Math.round(numeroSecreto / 10) * 10}.`;
+            }
+
+            if (intentos === 7) {
+                resultado.innerHTML = "🤔 ¿Todavía no? ¡Inténtalo con más ganas!";
+            }
+
+            entrada.value = "";
+            entrada.focus();
+        }
+
+        window.onload = function () {
+            numeroSecreto = Math.floor(Math.random() * 100) + 1;
+            intentos = 0;
+            resultado.textContent = "";
+            pistaEspecial.textContent = "";
+            entrada.disabled = false;
+        };
+    </script>
+</body>
+</html>

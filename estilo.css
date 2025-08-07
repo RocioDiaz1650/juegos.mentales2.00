@@ -1,0 +1,199 @@
+/* ==================== REINICIO DE ESTILOS ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ==================== CUERPO DE LA PÁGINA ==================== */
+body {
+    background-color: #0f0f23;
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* ==================== FONDO DE ESTRELLAS ==================== */
+#estrellas, #estrellas2, #estrellas3 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* ==================== ESTRELLAS ==================== */
+.estrella {
+    position: absolute;
+    background-color: white;
+    border-radius: 50%;
+    animation: titilar 1.5s infinite ease-in-out;
+    opacity: 0.8;
+    box-shadow: 0 0 8px white;
+}
+
+@keyframes titilar {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ==================== CONTENEDOR PRINCIPAL ==================== */
+.contenedor {
+    z-index: 2;
+    max-width: 700px;
+    width: 90%;
+    padding: 50px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ==================== LOGO GRANDE ==================== */
+.logo {
+    font-size: 5em;
+    color: #00BFFF;
+    margin-bottom: 30px;
+    text-shadow: 0 0 15px rgba(0, 191, 255, 0.8);
+    animation: saltar 0.6s ease infinite alternate;
+    font-family: 'Fredoka One', cursive;
+    display: inline-block;
+}
+
+@keyframes saltar {
+    from { transform: translateY(0); }
+    to { transform: translateY(-20px); }
+}
+
+/* ==================== TEXTOS GRANDES ==================== */
+.texto-grande {
+    font-size: 1.5em;
+    color: #a0e9ff;
+    text-shadow: 0 0 8px rgba(160, 233, 255, 0.5);
+    line-height: 1.6;
+    margin: 20px 0;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.titulo-grande {
+    font-size: 2.5em;
+    color: #a0e9ff;
+    text-shadow: 0 0 15px rgba(160, 233, 255, 0.5);
+    margin: 20px 0;
+    font-family: 'Fredoka One', cursive;
+}
+
+/* ==================== BOTONES GRANDES ==================== */
+.boton-grande {
+    display: inline-block;
+    padding: 20px 40px;
+    background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+    color: white;
+    text-decoration: none;
+    border-radius: 40px;
+    font-weight: bold;
+    font-size: 1.8em;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+    font-family: 'Press Start 2P', cursive;
+    margin: 30px 0;
+}
+
+.boton-grande:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 25px rgba(255, 107, 107, 0.6);
+}
+
+.boton-volver-grande {
+    display: inline-block;
+    padding: 15px 30px;
+    background: linear-gradient(45deg, #6a11cb, #9d50dd);
+    color: white;
+    text-decoration: none;
+    border-radius: 40px;
+    font-weight: bold;
+    font-size: 1.3em;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 15px rgba(106, 17, 203, 0.4);
+    font-family: 'Press Start 2P', cursive;
+    margin-top: 20px;
+}
+
+.boton-volver-grande:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(106, 17, 203, 0.6);
+}
+
+/* ==================== LISTA DE JUEGOS ==================== */
+.lista-juegos {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    max-width: 700px;
+    margin: 30px auto;
+}
+
+/* ==================== TARJETAS DE JUEGOS GRANDES ==================== */
+.juego-card-grande {
+    background: rgba(0, 191, 255, 0.15);
+    border: 3px solid #00BFFF;
+    border-radius: 20px;
+    padding: 30px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 8px 20px rgba(0, 191, 255, 0.2);
+    text-align: left;
+}
+
+.juego-card-grande:hover {
+    background: rgba(0, 191, 255, 0.3);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0, 191, 255, 0.4);
+    border-color: #9d50dd;
+}
+
+.titulo-juego {
+    margin-bottom: 15px;
+    font-size: 2em;
+    color: #00BFFF;
+    font-family: 'Fredoka One', cursive;
+}
+
+.descripcion-juego {
+    font-size: 1.2em;
+    color: #d0ebff;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ==================== INSTAGRAM GRANDE ==================== */
+.instagram-grande {
+    margin-top: 40px;
+    font-size: 1.3em;
+    opacity: 0.9;
+}
+
+.instagram-grande a {
+    color: #ffd166;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.instagram-grande a:hover {
+    color: #00BFFF;
+    text-shadow: 0 0 10px rgba(0, 191, 255, 0.8);
+}

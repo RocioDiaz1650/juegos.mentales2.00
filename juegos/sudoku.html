@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ==================== DECLARACIÓN HTML5 ==================== -->
+    <meta charset="UTF-8">
+    <!-- Define la codificación de caracteres -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Hace que la página se vea bien en móviles -->
+
+    <title>Sudoku 6x6 - RunMind</title>
+    <!-- Título que aparece en la pestaña -->
+
+    <!-- ==================== ENLACES A RECURSOS ==================== -->
+    <link rel="stylesheet" href="../estilo.css">
+    <!-- Conecta el archivo CSS principal -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Carga fuentes de Google Fonts -->
+
+    <!-- ==================== ESTILOS ESPECÍFICOS DEL JUEGO ==================== -->
+    <style>
+        /* Estilo del contenedor del juego */
+        .juego-contenedor {
+            max-width: 700px;
+            background: rgba(0, 150, 255, 0.15);
+            border-radius: 25px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 3px solid #00BFFF;
+            box-shadow: 0 12px 30px rgba(0, 191, 255, 0.2);
+        }
+
+        /* Estilo del personaje */
+        .personaje {
+            font-size: 6em;
+            margin: 20px 0;
+        }
+
+        /* Título del juego */
+        .titulo-juego-grande {
+            font-size: 2.2em;
+            color: #00BFFF;
+            margin-bottom: 20px;
+        }
+
+        /* Instrucciones */
+        .instrucciones {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        /* Tablero del Sudoku 6x6 */
+        .tablero-sudoku {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr); /* 6 columnas */
+            gap: 1px; /* Espacio entre celdas */
+            margin: 30px auto;
+            max-width: 400px; /* Ancho máximo */
+            background: rgba(255, 255, 255, 0.1); /* Fondo sutil */
+            border: 2px solid #00BFFF; /* Borde azul */
+            border-radius: 5px; /* Bordes redondeados */
+        }
+
+        /* Celda individual del tablero */
+        .celda {
+            width: 50px; /* Tamaño fijo */
+            height: 50px; /* Tamaño fijo */
+            background: rgba(255, 255, 255, 0.1); /* Fondo semitransparente */
+            border: 1px solid rgba(255, 255, 255, 0.2); /* Borde sutil */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* Efecto al pasar el mouse */
+        .celda:hover {
+            background: rgba(0, 191, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Celdas fijas (no se pueden editar) */
+        .celda.fija {
+            background: rgba(0, 191, 255, 0.2);
+            font-weight: bold;
+            color: #00BFFF;
+        }
+
+        /* Celdas editables */
+        .celda.editable {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        /* Celdas con conflicto (número repetido) */
+        .celda.conflicto {
+            background: rgba(255, 0, 0, 0.3);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Separadores para grupos de 2x3 */
+        .celda:nth-child(3n):not(:nth-child(6n)) {
+            border-right: 2px solid #00BFFF; /* Línea gruesa entre grupos */
+        }
+
+        .celda:nth-child(n+7):nth-child(-n+12),
+        .celda:nth-child(n+19):nth-child(-n+24),
+        .celda:nth-child(n+31):nth-child(-n+36) {
+            border-bottom: 2px solid #00BFFF; /* Línea gruesa entre filas */
+        }
+
+        /* Controles */
+        .controles {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        /* Botones de números */
+        .btn-numero {
+            width: 50px;
+            height: 50px;
+            margin: 10px;
+            background: rgba(0, 191, 255, 0.3);
+            border: 2px solid #00BFFF;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-numero:hover {
+            background: rgba(0, 191, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* Mensaje del juego */
+        .mensaje {
+            margin: 20px 0;
+            font-size: 1.8em;
+            color: #ffd166;
+            min-height: 40px;
+        }
+
+        /* Botón volver */
+        .boton-volver {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #6a11cb, #9d50dd);
+            color: white;
+            text-decoration: none;
+            border-radius: 40px;
+            font-size: 1.3em;
+            transition: all 0.3s ease;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .boton-volver:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ==================== FONDO DE ESTRELLAS ==================== -->
+    <div id="estrellas"></div>
+    <div id="estrellas2"></div>
+    <div id="estrellas3"></div>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <div class="contenedor">
+        <h1 class="logo">RUNMIND</h1>
+
+        <!-- Contenedor del juego -->
+        <div class="juego-contenedor">
+            <!-- Personaje del juego (sudoku) -->
+            <div class="personaje">🧩</div>
+            <!-- Título del juego -->
+            <h2 class="titulo-juego-grande">🧩 SUDOKU 6x6</h2>
+
+            <!-- Instrucciones -->
+            <div class="instrucciones">
+                <p>
+                    Completa el tablero de 6x6 con números del 1 al 6.<br>
+                    No puedes repetir números en filas, columnas o cuadrantes.
+                </p>
+            </div>
+
+            <!-- Tablero del sudoku 6x6 -->
+            <div class="tablero-sudoku" id="tablero"></div>
+
+            <!-- Controles -->
+            <div class="controles">
+                <div>Números:</div>
+                <button class="btn-numero" onclick="seleccionarNumero(1)">1</button>
+                <button class="btn-numero" onclick="seleccionarNumero(2)">2</button>
+                <button class="btn-numero" onclick="seleccionarNumero(3)">3</button>
+                <button class="btn-numero" onclick="seleccionarNumero(4)">4</button>
+                <button class="btn-numero" onclick="seleccionarNumero(5)">5</button>
+                <button class="btn-numero" onclick="seleccionarNumero(6)">6</button>
+                <br>
+                <button class="btn-numero" onclick="borrarCelda()">⌫</button>
+                <button class="btn-numero" onclick="verificarSudoku()">✓</button>
+            </div>
+
+            <!-- Mensaje del juego -->
+            <div class="mensaje" id="mensaje"></div>
+
+            <!-- Botón volver -->
+            <a href="../juegos.html" class="boton-volver">← VOLVER A JUEGOS</a>
+        </div>
+    </div>
+
+    <!-- ==================== CARGAR SCRIPTS ==================== -->
+    <script src="../script.js"></script>
+    <!-- Carga el script de estrellas -->
+
+    <!-- ==================== LÓGICA DEL JUEGO (JavaScript) ==================== -->
+    <script>
+        // ==================== DATOS DEL SUDOKU ====================
+        // Tablero original vacío (todo en 0) - se llena con números del jugador
+        let tableroOriginal = [
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0]
+        ];
+
+        // Tablero actual (donde el jugador va llenando)
+        // Este es el tablero que se muestra y se modifica
+        let tableroActual = [
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0]
+        ];
+
+        // Variables para el juego
+        let celdaSeleccionada = null; // Celda que el jugador ha clickeado
+        let numeroSeleccionado = null; // Número que el jugador ha elegido
+
+        // ==================== FUNCIONES DEL JUEGO ====================
+
+        // Función que crea el tablero visual del Sudoku 6x6
+        function inicializarTablero() {
+            const tablero = document.getElementById('tablero');
+            tablero.innerHTML = ''; // Limpia el tablero anterior
+
+            // Recorre cada celda del tablero 6x6
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 6; j++) {
+                    // Crea una nueva celda
+                    const celda = document.createElement('div');
+                    celda.classList.add('celda');
+                    celda.dataset.fila = i; // Guarda fila en atributo data
+                    celda.dataset.columna = j; // Guarda columna en atributo data
+
+                    // Si hay un número en el tablero actual, lo muestra
+                    if (tableroActual[i][j] !== 0) {
+                        celda.classList.add('editable');
+                        celda.textContent = tableroActual[i][j]; // Muestra el número del jugador
+                    } else {
+                        // Si está vacía, es editable pero sin texto
+                        celda.classList.add('editable');
+                        celda.textContent = ''; // No muestra nada
+                    }
+
+                    // Evento al hacer clic en la celda
+                    celda.addEventListener('click', () => seleccionarCelda(i, j));
+                    tablero.appendChild(celda); // Añade la celda al tablero
+                }
+            }
+        }
+
+        // Función que selecciona una celda al hacer clic
+        function seleccionarCelda(fila, columna) {
+            // Limpia la selección anterior (quita el borde amarillo)
+            document.querySelectorAll('.celda').forEach(c => {
+                c.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                c.classList.remove('seleccionada'); // Quita clase de selección
+            });
+            
+            // Selecciona la nueva celda
+            const celda = document.querySelector(`.celda[data-fila="${fila}"][data-columna="${columna}"]`);
+            celda.style.border = '2px solid #ffd166'; // Borde amarillo
+            celda.classList.add('seleccionada'); // Añade clase de selección
+            celdaSeleccionada = { fila, columna }; // Guarda la selección
+            
+            // Muestra mensaje de ayuda
+            document.getElementById('mensaje').textContent = `Celda seleccionada: Fila ${fila+1}, Columna ${columna+1}`;
+        }
+
+        // Función que selecciona un número del botón
+        function seleccionarNumero(num) {
+            numeroSeleccionado = num;
+            document.getElementById('mensaje').textContent = `Número seleccionado: ${num}`;
+        }
+
+        // Función que coloca un número en la celda seleccionada
+        function colocarNumero() {
+            // Verifica si hay una celda seleccionada y un número seleccionado
+            if (celdaSeleccionada && numeroSeleccionado !== null) {
+                const { fila, columna } = celdaSeleccionada;
+                const celda = document.querySelector(`.celda[data-fila="${fila}"][data-columna="${columna}"]`);
+                
+                // Coloca el número en el tablero actual
+                tableroActual[fila][columna] = numeroSeleccionado;
+                celda.textContent = numeroSeleccionado; // Muestra el número en la celda
+                
+                // Verifica si hay conflictos
+                verificarConflictos(fila, columna);
+                
+                document.getElementById('mensaje').textContent = `Número ${numeroSeleccionado} colocado en Fila ${fila+1}, Columna ${columna+1}`;
+                numeroSeleccionado = null; // Reinicia el número seleccionado
+            } else {
+                document.getElementById('mensaje').textContent = 'Selecciona una celda y un número primero';
+            }
+        }
+
+        // Función que verifica si hay conflictos (números repetidos)
+        function verificarConflictos(fila, columna) {
+            // Limpia conflictos anteriores
+            document.querySelectorAll('.celda.conflicto').forEach(c => {
+                c.classList.remove('conflicto');
+            });
+
+            // Obtiene el número que se está colocando
+            const numero = tableroActual[fila][columna];
+            
+            // Si no hay número, no hay conflictos
+            if (numero === 0) return;
+
+            // Verifica fila
+            for (let j = 0; j < 6; j++) {
+                if (j !== columna && tableroActual[fila][j] === numero) {
+                    const celdaConflicto = document.querySelector(`.celda[data-fila="${fila}"][data-columna="${j}"]`);
+                    celdaConflicto.classList.add('conflicto');
+                }
+            }
+
+            // Verifica columna
+            for (let i = 0; i < 6; i++) {
+                if (i !== fila && tableroActual[i][columna] === numero) {
+                    const celdaConflicto = document.querySelector(`.celda[data-fila="${i}"][data-columna="${columna}"]`);
+                    celdaConflicto.classList.add('conflicto');
+                }
+            }
+
+            // Verifica cuadrante (2x3)
+            const cuadranteFila = Math.floor(fila / 2) * 2;
+            const cuadranteColumna = Math.floor(columna / 3) * 3;
+            
+            for (let i = cuadranteFila; i < cuadranteFila + 2; i++) {
+                for (let j = cuadranteColumna; j < cuadranteColumna + 3; j++) {
+                    if (i !== fila || j !== columna) {
+                        if (tableroActual[i][j] === numero) {
+                            const celdaConflicto = document.querySelector(`.celda[data-fila="${i}"][data-columna="${j}"]`);
+                            celdaConflicto.classList.add('conflicto');
+                        }
+                    }
+                }
+            }
+        }
+
+        // Función que borra una celda seleccionada
+        function borrarCelda() {
+            // Si hay una celda seleccionada
+            if (celdaSeleccionada) {
+                const { fila, columna } = celdaSeleccionada;
+                const celda = document.querySelector(`.celda[data-fila="${fila}"][data-columna="${columna}"]`);
+                
+                // Borra el número del tablero actual
+                tableroActual[fila][columna] = 0;
+                celda.textContent = ''; // Limpia el texto
+                
+                // Limpia conflictos
+                document.querySelectorAll('.celda.conflicto').forEach(c => {
+                    c.classList.remove('conflicto');
+                });
+                
+                document.getElementById('mensaje').textContent = 'Celda borrada';
+            } else {
+                document.getElementById('mensaje').textContent = 'Selecciona una celda primero';
+            }
+        }
+
+        // Función que verifica si el sudoku está completo correctamente
+        function verificarSudoku() {
+            let mensaje = '';
+            let correcto = true;
+
+            // Compara cada celda con la solución (en este caso, la solución es el tablero actual)
+            // Como no tenemos solución fija, solo verificamos que no haya conflictos
+            let hayConflictos = false;
+            
+            // Verifica todos los números en el tablero
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 6; j++) {
+                    if (tableroActual[i][j] !== 0) {
+                        // Verifica si hay conflictos en esta posición
+                        const numero = tableroActual[i][j];
+                        // Verifica fila
+                        for (let k = 0; k < 6; k++) {
+                            if (k !== j && tableroActual[i][k] === numero) {
+                                hayConflictos = true;
+                                break;
+                            }
+                        }
+                        if (hayConflictos) break;
+                        
+                        // Verifica columna
+                        for (let k = 0; k < 6; k++) {
+                            if (k !== i && tableroActual[k][j] === numero) {
+                                hayConflictos = true;
+                                break;
+                            }
+                        }
+                        if (hayConflictos) break;
+                    }
+                }
+                if (hayConflictos) break;
+            }
+
+            // Muestra mensaje según resultado
+            if (hayConflictos) {
+                mensaje = '❌ Hay números repetidos. Corrige los conflictos.';
+            } else {
+                // Verifica si está completo (todos los números del 1 al 6 están)
+                let completo = true;
+                for (let i = 0; i < 6; i++) {
+                    for (let j = 0; j < 6; j++) {
+                        if (tableroActual[i][j] === 0) {
+                            completo = false;
+                            break;
+                        }
+                    }
+                    if (!completo) break;
+                }
+                
+                if (completo) {
+                    mensaje = '🎉 ¡Sudoku completado correctamente!';
+                } else {
+                    mensaje = '🔍 Tablero incompleto. Sigue llenando.';
+                }
+            }
+
+            document.getElementById('mensaje').textContent = mensaje;
+        }
+
+        // ==================== EVENTOS DE TECLADO ====================
+        // Detecta cuando se presiona una tecla en el teclado
+        document.addEventListener('keydown', function(event) {
+            // Si se presiona una tecla numérica (1-6)
+            if (event.key >= '1' && event.key <= '6') {
+                seleccionarNumero(parseInt(event.key));
+                colocarNumero(); // Coloca el número automáticamente
+            }
+            // Si se presiona la tecla Borrar (Backspace)
+            else if (event.key === 'Backspace') {
+                borrarCelda();
+            }
+        });
+
+        // ==================== INICIALIZACIÓN DEL JUEGO ====================
+        // Inicializa el juego cuando la página carga
+        window.onload = function() {
+            inicializarTablero();
+            // Agrega evento para que al hacer clic en cualquier celda se seleccione
+            document.getElementById('tablero').addEventListener('click', function(e) {
+                if (e.target.classList.contains('celda')) {
+                    const fila = parseInt(e.target.dataset.fila);
+                    const columna = parseInt(e.target.dataset.columna);
+                    seleccionarCelda(fila, columna);
+                }
+            });
+        };
+
+        // ==================== FUNCIONES ADICIONALES ====================
+        // Función para reiniciar el juego
+        function reiniciarJuego() {
+            // Reinicia el tablero actual con valores vacíos
+            tableroActual = [
+                [0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0]
+            ];
+            celdaSeleccionada = null;
+            numeroSeleccionado = null;
+            document.getElementById('mensaje').textContent = 'Juego reiniciado';
+            inicializarTablero();
+        }
+    </script>
+</body>
+</html>
